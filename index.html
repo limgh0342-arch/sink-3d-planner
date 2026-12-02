@@ -59,6 +59,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 .sw.custom{position:relative;overflow:hidden;background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#c6e,#e66)}
 .sw.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.addrow{display:flex;flex-wrap:wrap;gap:6px}
+.addrow .btn{padding:6px 10px;font-size:12.5px}
+.sub{display:flex;flex-direction:column;gap:10px}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.item .ih{display:flex;align-items:center;gap:8px}
+.item .ih b{flex:1;font-size:13px;display:flex;align-items:center;gap:6px}
+.item .ih b i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.item .ih select{width:auto;padding:4px 6px;font-size:12.5px;background:var(--panel)}
+.item .ih button{font:inherit;font-size:12px;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 6px}
+.item .row input{background:var(--panel)}
+.skewres{display:flex;flex-direction:column;gap:6px}
+.skewres p{margin:0;font-size:12.5px;line-height:1.5;background:var(--accent-soft);padding:8px 10px;border-radius:6px}
+.skewres p b{font-family:var(--font-num);font-weight:500}
 .hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
 .warns{display:flex;flex-direction:column;gap:6px}
 .warns p{margin:0;font-size:12.5px;background:var(--warn-soft);color:var(--warn);padding:7px 10px;border-radius:6px;line-height:1.45}
@@ -172,6 +186,45 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     </section>
 
     <section class="grp">
+      <h2>빗각·벽 오차</h2>
+      <label class="check"><input type="checkbox" id="skew" data-key="skew"> 벽이 직각·수직이 아닐 때 보정</label>
+      <div id="skewBox" class="sub">
+        <p class="hint">A 벽 길이를 세 높이에서 재서 넣어 주세요. 가장 짧은 길이에 맞춰 장을 짜고, 남는 틈은 A 오른쪽 끝에 휠라로 마감한다고 보고 그립니다.</p>
+        <div class="row three">
+          <label class="f">바닥<span class="u">약 100 높이</span><input type="number" id="aFloor" data-key="aFloor" min="1200" max="8000" step="1"></label>
+          <label class="f">허리<span class="u">약 900 높이</span><input type="number" id="aWaist" data-key="aWaist" min="1200" max="8000" step="1"></label>
+          <label class="f">상부<span class="u">약 2000 높이</span><input type="number" id="aUpper" data-key="aUpper" min="1200" max="8000" step="1"></label>
+        </div>
+        <div id="angleBox" class="sub">
+          <label class="f">모서리 각도 재는 법
+            <select id="angleMode" data-key="angleMode"><option value="diag">3-4-5 대각선 (mm)</option><option value="deg">각도 (°)</option></select></label>
+          <p class="hint" id="diagHint">모서리에서 A 벽 쪽으로 300, 옆 벽 쪽으로 400 되는 곳에 표시하고 두 점 사이를 잽니다. 500이면 직각이고, 500보다 길면 모서리가 벌어진 것입니다.</p>
+          <div class="row">
+            <label class="f" id="fDiagB">왼쪽 모서리 (A–B)<input type="number" id="diagB" data-key="diagB" min="400" max="620" step="1"></label>
+            <label class="f" id="fDiagC">오른쪽 모서리 (A–C)<input type="number" id="diagC" data-key="diagC" min="400" max="620" step="1"></label>
+            <label class="f" id="fAngB">왼쪽 모서리 (A–B)<input type="number" id="angB" data-key="angB" min="80" max="100" step="0.1"></label>
+            <label class="f" id="fAngC">오른쪽 모서리 (A–C)<input type="number" id="angC" data-key="angC" min="80" max="100" step="0.1"></label>
+          </div>
+        </div>
+        <div class="skewres" id="skewRes"></div>
+      </div>
+    </section>
+
+    <section class="grp">
+      <h2>벽 설비</h2>
+      <p class="hint">창문, 콘센트, 후드 배기구멍, 급수·배수 위치를 넣으면 3D와 도면에 표시하고 장과 겹치는지 알려 드려요. 가로 위치는 모서리부터 잽니다 (A 벽은 왼쪽 끝부터).</p>
+      <div class="addrow" id="addItems">
+        <button class="btn" type="button" data-add="window">+ 창문</button>
+        <button class="btn" type="button" data-add="outlet">+ 콘센트</button>
+        <button class="btn" type="button" data-add="hoodhole">+ 후드 구멍</button>
+        <button class="btn" type="button" data-add="water">+ 급수</button>
+        <button class="btn" type="button" data-add="drain">+ 배수</button>
+      </div>
+      <label class="check"><input type="checkbox" id="skipUpperAtWindow" data-key="skipUpperAtWindow"> 창문 앞에는 상부장 빼기</label>
+      <div class="items" id="itemList"></div>
+    </section>
+
+    <section class="grp">
       <h2>스타일</h2>
       <div class="presets" id="presets"></div>
       <div class="row">
@@ -278,11 +331,20 @@ const PRESETS=[
 const DEF={site:"",customer:"",layout:"I",lenA:3400,lenB:1800,lenC:1800,ceiling:2300,height:850,depth:600,toe:120,ctThick:20,
   upper:true,upperH:750,upperD:350,upperGap:650,sinkPos:1050,sinkW:900,cookPos:2200,cookType:"induction",hood:true,
   fridge:"right",fridgeW:900,doorW:450,preset:"modern",doorStyle:"flat",upperGlass:false,handle:"none",handleColor:"steel",
-  finish:"matte",lowerColor:"white",upperColor:"white",counter:"snow",splash:"whiteTile",wall:"w1",floor:"lightwood",dims:true};
+  finish:"matte",lowerColor:"white",upperColor:"white",counter:"snow",splash:"whiteTile",wall:"w1",floor:"lightwood",dims:true,
+  skew:false,aFloor:3400,aWaist:3400,aUpper:3400,angleMode:"diag",diagB:500,diagC:500,angB:90,angC:90,skipUpperAtWindow:true,
+  items:[{id:1,type:"outlet",wall:"A",x:400,y:1100},{id:2,type:"hoodhole",wall:"A",x:2200,y:2150,d:150},{id:3,type:"water",wall:"A",x:1000,y:500},{id:4,type:"drain",wall:"A",x:1150,y:250}]};
+const ITYPES={
+  window:{name:"창문",color:"#5b9bd0",fields:[["x","왼쪽 끝 위치"],["y","바닥~창 아래"],["w","폭"],["h","높이"]],def:()=>({x:900,y:1150,w:900,h:900})},
+  outlet:{name:"콘센트",color:"#d39a2c",fields:[["x","중심 위치"],["y","중심 높이"]],def:()=>({x:400,y:1100})},
+  hoodhole:{name:"후드 배기구멍",color:"#6b7178",fields:[["x","중심 위치"],["y","중심 높이"],["d","지름"]],def:()=>({x:S.cookPos,y:Math.min(S.ceiling-150,2150),d:150})},
+  water:{name:"급수 (냉·온수)",color:"#3c7fd1",fields:[["x","중심 위치"],["y","중심 높이"]],def:()=>({x:S.sinkPos,y:500})},
+  drain:{name:"배수",color:"#8a6a4a",fields:[["x","중심 위치"],["y","중심 높이"]],def:()=>({x:S.sinkPos+150,y:250})}};
 const COOK_W=600, FRIDGE_H=1850, FRIDGE_D=750;
 const KEY="sink3d.v1";
 
-let S=Object.assign({},DEF);
+function freshDef(){return JSON.parse(JSON.stringify(DEF));}
+let S=freshDef();
 try{const raw=localStorage.getItem(KEY); if(raw) Object.assign(S,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
@@ -302,9 +364,41 @@ function fill(a,b,kind){
   }
   return out;
 }
+function skewInfo(){
+  const K={on:!!S.skew,LA:S.lenA,gF:0,gW:0,gU:0,angB:90,angC:90,offB:0,offC:0,gapB:0,gapC:0};
+  if(!K.on) return K;
+  const m=[S.aFloor,S.aWaist,S.aUpper].map(Number).filter(v=>isFinite(v)&&v>=1200);
+  if(!m.length) return K;
+  const fit=Math.min.apply(null,m); K.LA=fit;
+  K.gF=Math.max(0,(+S.aFloor||fit)-fit); K.gW=Math.max(0,(+S.aWaist||fit)-fit); K.gU=Math.max(0,(+S.aUpper||fit)-fit);
+  const ang=d=>{const c=(300*300+400*400-d*d)/(2*300*400); return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;};
+  if(S.layout!=="I") K.angB=S.angleMode==="diag"?ang(S.diagB):+S.angB;
+  if(S.layout==="U") K.angC=S.angleMode==="diag"?ang(S.diagC):+S.angC;
+  const t=a=>Math.tan(Math.abs(a-90)*Math.PI/180);
+  if(S.layout!=="I"){K.gapB=S.lenB*t(K.angB); if(K.angB<90) K.offB=K.gapB;}
+  if(S.layout==="U"){K.gapC=S.lenC*t(K.angC); if(K.angC<90) K.offC=K.gapC;}
+  return K;
+}
+function gapAt(K,y){
+  const p=[[100,K.gF],[900,K.gW],[2000,K.gU]];
+  if(y<=p[0][0]) return p[0][1]; if(y>=p[2][0]) return p[2][1];
+  const i=y<p[1][0]?0:1; const t=(y-p[i][0])/(p[i+1][0]-p[i][0]); return p[i][1]+(p[i+1][1]-p[i][1])*t;
+}
+function maxGap(K){return Math.max(K.gF,K.gW,K.gU);}
+function fillerW(g){return Math.ceil((g+20)/5)*5;}
+function fillB(a,b,blocks){
+  const out=[]; let c=a;
+  blocks.filter(k=>k[1]>a&&k[0]<b).sort((p,q)=>p[0]-q[0]).forEach(k=>{const k0=Math.max(a,k[0]),k1=Math.min(b,k[1]); if(k0>c) out.push(...fill(c,k0)); c=Math.max(c,k1);});
+  if(b>c) out.push(...fill(c,b)); return out;
+}
+function windowBlocks(wall,len,ub,ut){
+  if(!S.skipUpperAtWindow) return [];
+  return (S.items||[]).filter(it=>it.type==="window"&&it.wall===wall&&it.y<ut&&it.y+it.h>ub).map(it=>wall==="B"?[len-it.x-it.w,len-it.x]:[it.x,it.x+it.w]);
+}
 function plan(){
-  const warns=[];
-  const L=S.lenA, D=S.depth;
+  const warns=[], K=skewInfo();
+  const L=K.LA, D=S.depth;
+  const upperBottom=S.height+S.upperGap, upperTop=upperBottom+S.upperH;
   let fridge=S.fridge;
   if(S.layout==="U") fridge="none";
   if(S.layout==="L" && fridge==="left") fridge="none";
@@ -331,30 +425,59 @@ function plan(){
   lowerA.push(...fill(cur,end));
   const ck=fixed.find(f=>f.type==="cook"), sk=fixed.find(f=>f.type==="sink");
   // 상부장
-  const upperA=[];
+  const upperA=[], wbA=windowBlocks("A",L,upperBottom,upperTop);
   if(S.upper){
     let c2=start;
     if(S.hood){
-      upperA.push(...fill(c2,ck.x0)); upperA.push({type:"hood",x0:ck.x0,x1:ck.x1}); c2=ck.x1;
+      upperA.push(...fillB(c2,ck.x0,wbA)); upperA.push({type:"hood",x0:ck.x0,x1:ck.x1}); c2=ck.x1;
     }
-    upperA.push(...fill(c2,end));
+    upperA.push(...fillB(c2,end,wbA));
     if(fr) upperA.push({type:"overfridge",x0:fr.x0,x1:fr.x1});
   }
   const runs={A:{len:L,lower:lowerA,upper:upperA,counter:[start,end],splash:[start,end],fridge:fr,sink:sk,cook:ck}};
   if(S.layout!=="I"){
     const lb=S.lenB;
     if(lb<D+300) warns.push("왼쪽 길이(B)가 너무 짧습니다. 깊이보다 300mm 이상 길어야 해요.");
-    runs.B={len:lb,lower:fill(0,lb-D),upper:S.upper?fill(0,lb-S.upperD):[],counter:[0,lb-D-20],splash:[0,lb]};
+    runs.B={len:lb,lower:fill(0,lb-D),upper:S.upper?fillB(0,lb-S.upperD,windowBlocks("B",lb,upperBottom,upperTop)):[],counter:[0,lb-D-20],splash:[0,lb]};
   }
   if(S.layout==="U"){
     const lc=S.lenC;
     if(lc<D+300) warns.push("오른쪽 길이(C)가 너무 짧습니다. 깊이보다 300mm 이상 길어야 해요.");
-    runs.C={len:lc,lower:fill(D,lc),upper:S.upper?fill(S.upperD,lc):[],counter:[D+20,lc],splash:[0,lc]};
+    runs.C={len:lc,lower:fill(D,lc),upper:S.upper?fillB(S.upperD,lc,windowBlocks("C",lc,upperBottom,upperTop)):[],counter:[D+20,lc],splash:[0,lc]};
   }
-  const upperBottom=S.height+S.upperGap, upperTop=upperBottom+S.upperH;
   if(S.upper && upperTop>S.ceiling) warns.push("상부장 윗면("+upperTop+"mm)이 천장 높이("+S.ceiling+"mm)보다 높아요.");
   if(S.fridge!=="none" && fridge==="none") warns.push(S.layout==="U"?"ㄷ자형에서는 냉장고 자리를 따로 그리지 않아요.":"ㄱ자형에서는 왼쪽 모서리에 냉장고를 둘 수 없어 생략했어요.");
-  return {runs,warns,upperBottom,upperTop,fridge};
+  checkItems(runs,warns,upperBottom,upperTop,L,K);
+  return {runs,warns,upperBottom,upperTop,fridge,K,LA:L};
+}
+
+function checkItems(runs,warns,ub,ut,L,K){
+  const A=runs.A, ck=A.cook, sk=A.sink;
+  (S.items||[]).forEach(it=>{
+    const T=ITYPES[it.type]; if(!T) return; const nm=T.name, R=runs[it.wall];
+    if(!R){warns.push(nm+": "+it.wall+" 벽은 지금 배치(일자/ㄱ자/ㄷ자)에 없어요."); return;}
+    const len=it.wall==="A"?L+(K.on?maxGap(K):0):(it.wall==="B"?S.lenB:S.lenC);
+    if(it.x>len) {warns.push(nm+" 가로 위치("+fmt(it.x)+")가 벽 길이("+fmt(len)+")보다 커요."); return;}
+    if(it.y>S.ceiling) {warns.push(nm+" 높이("+fmt(it.y)+")가 천장보다 높아요."); return;}
+    const lx=it.wall==="B"?S.lenB-it.x:it.x;
+    const inLower=R.lower.some(m=>lx>m.x0&&lx<m.x1), inUpper=S.upper&&R.upper.some(m=>lx>m.x0&&lx<m.x1&&m.type!=="hood");
+    if(it.type==="outlet"){
+      if(it.y<S.height-S.ctThick&&inLower) warns.push("콘센트("+fmt(it.x)+", 높이 "+fmt(it.y)+")가 하부장 뒤에 가려져요. 식기세척기·정수기용이면 괜찮아요.");
+      else if(it.y>S.height-S.ctThick&&it.y<S.height+60&&inLower) warns.push("콘센트(높이 "+fmt(it.y)+")가 상판 높이("+fmt(S.height)+")와 겹쳐요. 위나 아래로 옮겨야 합니다.");
+      else if(it.y>ub&&it.y<ut&&inUpper) warns.push("콘센트("+fmt(it.x)+", 높이 "+fmt(it.y)+")가 상부장 안쪽에 들어가요. 장 뒤판에 구멍을 내야 합니다.");
+    }
+    if(it.wall!=="A") return;
+    if(it.type==="hoodhole"){
+      if(S.hood&&ck){const dx=Math.abs(it.x-(ck.x0+ck.x1)/2); if(dx>250) warns.push("후드 배기구멍이 쿡탑 중심에서 "+fmt(dx)+"mm 떨어져 있어요. 덕트를 옆으로 돌려야 합니다.");}
+      if(S.upper&&it.y<ub+190) warns.push("후드 배기구멍(높이 "+fmt(it.y)+")이 후드보다 낮아요. 높이를 확인해 주세요.");
+    }
+    if((it.type==="water"||it.type==="drain")&&sk&&(it.x<sk.x0||it.x>sk.x1)) warns.push(nm+" 위치("+fmt(it.x)+")가 싱크장("+fmt(sk.x0)+"~"+fmt(sk.x1)+") 밖에 있어요. 싱크를 옮기거나 배관을 연장해야 합니다.");
+    if(it.type==="window"){
+      if(it.y<S.height+50&&it.x<A.counter[1]&&it.x+it.w>A.counter[0]) warns.push("창문 아래 끝(높이 "+fmt(it.y)+")이 상판("+fmt(S.height)+")과 너무 가까워요. 창틀과 상판 사이를 확인해 주세요.");
+      if(S.upper&&!S.skipUpperAtWindow&&it.y+it.h>ub) warns.push("창문이 상부장과 겹쳐요. '창문 앞에는 상부장 빼기'를 켜면 그 자리를 비웁니다.");
+      if(S.hood&&ck&&it.x<ck.x1&&it.x+it.w>ck.x0&&it.y+it.h>ub) warns.push("창문이 후드 자리와 겹쳐요.");
+    }
+  });
 }
 
 /* ---------- 텍스처 ---------- */
@@ -461,23 +584,51 @@ function build(){
     ring:mkMat({color:col("#6d7378"),roughness:0.5,side:THREE.DoubleSide}),
     fridge:mkMat({color:col("#d1d4d7"),metalness:0.6,roughness:0.35}),
     wall:mkMat({color:col(info(WALL,S.wall).hex),roughness:0.95}),
+    sky:mkMat({color:col("#bcd6ea"),emissive:col("#8fb7d8"),emissiveIntensity:0.55,roughness:0.08,metalness:0.1}),
+    frame:mkMat({color:col("#f6f6f4"),roughness:0.55}),
+    hot:mkMat({color:col("#d0463b"),roughness:0.5}), cold:mkMat({color:col("#3b78d0"),roughness:0.5}),
+    pvc:mkMat({color:col("#8d9096"),roughness:0.6}),
   };
+  M.gap=new THREE.MeshBasicMaterial({color:0xe5484d,transparent:true,opacity:0.4,depthWrite:false,side:THREE.DoubleSide}); mats.push(M.gap);
   const sp=info(SPLASH,S.splash);
   M.splashInfo=sp;
   // 바닥
   const fl=info(FLOOR,S.floor); const ft=floorTex(fl).clone(); ft.needsUpdate=true; ft.repeat.set(fl.wood?6:13,fl.wood?6:13);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),mkMat({map:ft,roughness:0.7})); floor.rotation.x=-Math.PI/2; floor.position.set(S.lenA/2,0,1500); floor.receiveShadow=true; root.add(floor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),mkMat({map:ft,roughness:0.7})); floor.rotation.x=-Math.PI/2; floor.position.set(P.LA/2,0,1500); floor.receiveShadow=true; root.add(floor);
   // 벽
-  const C=S.ceiling, L=S.lenA;
-  const hasL=S.layout!=="I", hasR=S.layout==="U";
-  const wx0=hasL?-100:-700, wx1=hasR?L+100:L+700;
+  const C=S.ceiling, L=P.LA, K=P.K, mg=K.on?maxGap(K):0;
+  const hasL=S.layout!=="I", hasR=S.layout==="U", endWall=hasR||K.on;
+  const wx0=hasL?-100:-700, wx1=endWall?L+mg+100:L+700;
   box(root,wx1-wx0,C,100,M.wall,wx0,0,-100);
-  if(hasL) box(root,100,C,Math.max(S.lenB,FRIDGE_D)+700,M.wall,-100,0,0);
-  if(hasR) box(root,100,C,S.lenC+700,M.wall,L,0,0);
+  const dB=(K.angB-90)*Math.PI/180, dC=(K.angC-90)*Math.PI/180;
+  if(hasL){const g=new THREE.Group(); g.rotation.y=-dB; root.add(g); box(g,100,C,Math.max(S.lenB,FRIDGE_D)+700,M.wall,-100,0,0);}
+  if(endWall){
+    const g=new THREE.Group(); g.position.set(L,0,0); g.rotation.y=hasR?dC:0; root.add(g);
+    const zl=hasR?S.lenC+700:S.depth+500;
+    const ys=[0,100,900,2000,C].filter((v,i,a)=>v<=C&&a.indexOf(v)===i);
+    const sh=new THREE.Shape(); ys.forEach((y,i)=>{const x=K.on?gapAt(K,y):0; i?sh.lineTo(x,y):sh.moveTo(x,y);});
+    ys.slice().reverse().forEach(y=>sh.lineTo((K.on?gapAt(K,y):0)+100,y)); sh.closePath();
+    const wm=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:zl,bevelEnabled:false}),M.wall); wm.receiveShadow=true; wm.castShadow=true; g.add(wm);
+    if(K.on&&mg>0.5){
+      const w=new THREE.Shape(); w.moveTo(0,0); ys.forEach(y=>w.lineTo(gapAt(K,y),y)); w.lineTo(0,C); w.closePath();
+      const gm=new THREE.Mesh(new THREE.ExtrudeGeometry(w,{depth:S.depth+20,bevelEnabled:false}),M.gap); gm.renderOrder=5; root.add(gm); gm.position.set(L,0,0);
+      if(S.dims){const lb=label3("틈 최대 "+fmt(mg)+" → 휠라 "+fillerW(mg),"#c2362f"); lb.position.set(L+mg/2,S.height+620,S.depth+80); root.add(lb);}
+    }
+  }
+  // 빗각 틈 (평면 쐐기)
+  function wedge(pts,h){const sh=new THREE.Shape(); pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z)); sh.closePath();
+    const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false}),M.gap); m.rotation.x=-Math.PI/2; m.renderOrder=5; root.add(m);}
+  const wh=S.upper?P.upperTop:S.height;
+  if(hasL&&K.gapB>0.5){const lb=S.lenB, gb=K.gapB;
+    if(K.angB>90) wedge([[0,0],[0,lb],[-gb,lb]],wh); else wedge([[0,0],[gb,0],[gb,lb]],wh);
+    if(S.dims){const t=label3((K.angB>90?"끝 틈 ":"모서리 틈 ")+fmt(gb),"#c2362f"); t.position.set(K.angB>90?-gb/2:gb/2,S.height+260,K.angB>90?lb-150:S.depth+250); root.add(t);}}
+  if(hasR&&K.gapC>0.5){const lc=S.lenC, gc=K.gapC;
+    if(K.angC>90) wedge([[L,0],[L,lc],[L+gc,lc]],wh); else wedge([[L,0],[L-gc,0],[L-gc,lc]],wh);
+    if(S.dims){const t=label3((K.angC>90?"끝 틈 ":"모서리 틈 ")+fmt(gc),"#c2362f"); t.position.set(K.angC>90?L+gc/2:L-gc/2,S.height+260,K.angC>90?lc-150:S.depth+250); root.add(t);}}
   // 각 벽면 싱크대
-  const gA=new THREE.Group(); root.add(gA); buildRun(gA,P.runs.A,M,P,true);
-  if(P.runs.B){const g=new THREE.Group(); g.position.set(0,0,P.runs.B.len); g.rotation.y=Math.PI/2; root.add(g); buildRun(g,P.runs.B,M,P,false);}
-  if(P.runs.C){const g=new THREE.Group(); g.position.set(L,0,0); g.rotation.y=-Math.PI/2; root.add(g); buildRun(g,P.runs.C,M,P,false);}
+  const gA=new THREE.Group(); root.add(gA); buildRun(gA,P.runs.A,M,P,true); buildItems(gA,"A",L,M);
+  if(P.runs.B){const g=new THREE.Group(); g.position.set(K.offB,0,P.runs.B.len); g.rotation.y=Math.PI/2; root.add(g); buildRun(g,P.runs.B,M,P,false); buildItems(g,"B",P.runs.B.len,M);}
+  if(P.runs.C){const g=new THREE.Group(); g.position.set(L-K.offC,0,0); g.rotation.y=-Math.PI/2; root.add(g); buildRun(g,P.runs.C,M,P,false); buildItems(g,"C",P.runs.C.len,M);}
   if(S.dims) buildDims(P);
   const sun=scene.userData.sun; sun.position.set(L/1000/2+2.2,4.6,4.2); sun.target.position.set(L/1000/2,0.8,0.6);
   if(!build.didFrame){build.didFrame=true; setCam(camMode,true);}
@@ -606,12 +757,33 @@ function door(g,x0,x1,y0,y1,zf,o){
 function UDsafe(){return Math.max(50,S.upperD-30);}
 
 /* 3D 치수 */
-function label3(text){
+function buildItems(g,wall,len,M){
+  (S.items||[]).filter(it=>it.wall===wall&&ITYPES[it.type]).forEach(it=>{
+    const cx=wall==="B"?len-it.x:it.x, z=5, y=+it.y;
+    if(it.type==="window"){
+      const w=+it.w,h=+it.h,x0=wall==="B"?len-it.x-w:+it.x,f=50; if(w<120||h<120) return;
+      box(g,w-2*f,h-2*f,6,M.sky,x0+f,y+f,z);
+      box(g,f,h,60,M.frame,x0,y,z); box(g,f,h,60,M.frame,x0+w-f,y,z);
+      box(g,w-2*f,f,60,M.frame,x0+f,y,z); box(g,w-2*f,f,60,M.frame,x0+f,y+h-f,z);
+      box(g,24,h-2*f,50,M.frame,x0+w/2-12,y+f,z);
+      box(g,w+80,25,140,M.frame,x0-40,y-25,0);
+    } else if(it.type==="outlet"){
+      box(g,130,76,12,M.frame,cx-65,y-38,z); box(g,16,16,3,M.groove,cx-36,y-8,z+12); box(g,16,16,3,M.groove,cx+20,y-8,z+12);
+    } else if(it.type==="hoodhole"){
+      const r=(+it.d||150)/2; cyl(g,r+20,10,M.frame,cx,y,z+5,Math.PI/2); cyl(g,r,12,M.groove,cx,y,z+7,Math.PI/2);
+    } else if(it.type==="water"){
+      [[-75,M.hot],[75,M.cold]].forEach(([dx,cm])=>{cyl(g,11,60,M.steel,cx+dx,y,z+30,Math.PI/2); cyl(g,18,16,cm,cx+dx,y,z+66,Math.PI/2);});
+    } else if(it.type==="drain"){
+      cyl(g,28,80,M.pvc,cx,y,z+40,Math.PI/2);
+    }
+  });
+}
+function label3(text,color){
   const c=document.createElement("canvas"), g=c.getContext("2d"), fs=44;
   g.font="600 "+fs+"px 'IBM Plex Mono', monospace"; const tw=g.measureText(text).width;
   c.width=Math.ceil(tw+36); c.height=fs+24; g.font="600 "+fs+"px 'IBM Plex Mono', monospace";
   g.fillStyle="rgba(255,255,255,0.92)"; roundRect(g,0,0,c.width,c.height,12); g.fill();
-  g.fillStyle="#2f5d8a"; g.textBaseline="middle"; g.textAlign="center"; g.fillText(text,c.width/2,c.height/2+2);
+  g.fillStyle=color||"#2f5d8a"; g.textBaseline="middle"; g.textAlign="center"; g.fillText(text,c.width/2,c.height/2+2);
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})); s.renderOrder=999;
   const hgt=105; s.scale.set(hgt*c.width/c.height,hgt,1); return s;
@@ -627,10 +799,10 @@ function dim3(a,b,text,tick){
   root.add(grp);
 }
 function buildDims(P){
-  const V=THREE.Vector3, D=S.depth, L=S.lenA, top=S.upper?P.upperTop:S.height;
+  const V=THREE.Vector3, D=S.depth, L=P.LA, top=S.upper?P.upperTop:S.height, mg=P.K.on?maxGap(P.K):0;
   const yTop=top+160, tx=new V(0,40,0), ty=new V(40,0,0), tz=new V(0,40,0);
-  dim3(new V(0,yTop,D+40),new V(L,yTop,D+40),"A "+fmt(L),tx);
-  const rx=(P.runs.A.fridge&&P.runs.A.fridge.x1===L)?P.runs.A.fridge.x0-60:L+140;
+  dim3(new V(0,yTop,D+40),new V(L,yTop,D+40),"A "+fmt(L)+(P.K.on?" (맞춤)":""),tx);
+  const rx=(P.runs.A.fridge&&P.runs.A.fridge.x1===L)?P.runs.A.fridge.x0-60:L+mg+140;
   const zz=D+60;
   dim3(new V(rx,0,zz),new V(rx,S.height,zz),fmt(S.height),ty);
   if(S.upper){
@@ -707,9 +879,9 @@ function doorRect(x0,x1,y0,y1,edge,upper,kind){
   return s;
 }
 function frontSVG(P){
-  const R=P.runs.A, L=S.lenA, C=S.ceiling, H=S.height, T=S.ctThick, toe=S.toe;
-  const Y=y=>C-y;
-  const mL=330, mR=760, mT=420, tb=titleBlock(0,0,1500,"정면도 (A면)");
+  const R=P.runs.A, L=P.LA, K=P.K, C=S.ceiling, H=S.height, T=S.ctThick, toe=S.toe;
+  const Y=y=>C-y, mg=K.on?maxGap(K):0, endWall=S.layout==="U"||K.on, RED="#d33a3a";
+  const mL=330, mR=760+mg, mT=420, tb=titleBlock(0,0,1500,"정면도 (A면)");
   const mB=560+tb.h;
   const W=L+mL+mR, Ht=C+mT+mB;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-mL} ${-mT} ${W} ${Ht}" font-family="${FONT}"><rect x="${-mL}" y="${-mT}" width="${W}" height="${Ht}" fill="#ffffff"/>`;
@@ -717,9 +889,20 @@ function frontSVG(P){
   s+=`<line x1="-200" y1="0" x2="${L+200}" y2="0" stroke="${THIN}" stroke-width="2" stroke-dasharray="30 16"/><text x="-190" y="-16" font-size="36" fill="${THIN}">천장</text>`;
   s+=`<line x1="-250" y1="${C}" x2="${L+250}" y2="${C}" stroke="${INK}" stroke-width="5"/>`;
   if(S.layout!=="I") s+=`<line x1="0" y1="0" x2="0" y2="${C}" stroke="${INK}" stroke-width="5"/>`;
-  if(S.layout==="U") s+=`<line x1="${L}" y1="0" x2="${L}" y2="${C}" stroke="${INK}" stroke-width="5"/>`;
-  // 벽 타일 영역
   const yb=P.upperBottom, yt=P.upperTop;
+  const ysG=[0,100,900,2000,C].filter((v,i,a)=>v<=C&&a.indexOf(v)===i);
+  if(endWall){
+    if(K.on&&mg>0.5){
+      s+=`<polygon points="${[[L,0]].concat(ysG.map(y=>[L+gapAt(K,y),y])).concat([[L,C]]).map(p=>p[0].toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}" fill="rgba(229,72,77,.35)" stroke="${RED}" stroke-width="2"/>`;
+      [[100,"바닥",K.gF],[900,"허리",K.gW],[2000,"상부",K.gU]].forEach(([y,n,g])=>{if(y>C) return; s+=`<line x1="${L}" y1="${Y(y)}" x2="${L+g}" y2="${Y(y)}" stroke="${RED}" stroke-width="3"/><text x="${L+mg+30}" y="${Y(y)+14}" font-size="38" font-weight="600" fill="${RED}" stroke="#fff" stroke-width="8" paint-order="stroke">${n} ${fmt(g)}</text>`;});
+    }
+    s+=`<polyline points="${ysG.map(y=>(L+(K.on?gapAt(K,y):0)).toFixed(1)+","+Y(y)).join(" ")}" fill="none" stroke="${INK}" stroke-width="5"/>`;
+  }
+  // 창문 (장 뒤에 가려지는 부분은 가려짐)
+  const itemsA=(S.items||[]).filter(it=>it.wall==="A"&&ITYPES[it.type]);
+  itemsA.filter(it=>it.type==="window").forEach(it=>{const x=+it.x,w=+it.w,y=+it.y,h=+it.h,c=ITYPES.window.color;
+    s+=`<rect x="${x}" y="${Y(y+h)}" width="${w}" height="${h}" fill="#dcecf7" stroke="${c}" stroke-width="4"/><rect x="${x+50}" y="${Y(y+h-50)}" width="${Math.max(0,w-100)}" height="${Math.max(0,h-100)}" fill="none" stroke="${c}" stroke-width="2"/><line x1="${x+w/2}" y1="${Y(y+h-50)}" x2="${x+w/2}" y2="${Y(y+50)}" stroke="${c}" stroke-width="2"/>`;
+    s+=`<text x="${x+w/2}" y="${Y(y+h)-20}" font-size="36" text-anchor="middle" fill="${c}" stroke="#fff" stroke-width="8" paint-order="stroke">창문 ${fmt(w)}×${fmt(h)} · 바닥에서 ${fmt(y)}</text>`;});
   // 하부장
   const bodyTop=H-T, dTop=S.handle==="none"?bodyTop-32:bodyTop;
   R.lower.forEach(m=>{
@@ -751,14 +934,23 @@ function frontSVG(P){
     s+=`<rect x="${x0}" y="${Y(FRIDGE_H)}" width="${x1-x0}" height="${FRIDGE_H}" fill="#f4f5f6" stroke="${INK}" stroke-width="2.5"/>`;
     s+=`<line x1="${(x0+x1)/2}" y1="${Y(FRIDGE_H)}" x2="${(x0+x1)/2}" y2="${Y(0)}" stroke="${INK}" stroke-width="2"/><line x1="${x0}" y1="${Y(sp)}" x2="${x1}" y2="${Y(sp)}" stroke="${INK}" stroke-width="2"/>`;
     s+=`<text x="${(x0+x1)/2}" y="${Y(FRIDGE_H/2+150)}" font-size="44" text-anchor="middle" fill="${INK}" stroke="#f4f5f6" stroke-width="10" paint-order="stroke">냉장고 자리</text><text x="${(x0+x1)/2}" y="${Y(FRIDGE_H/2+90)}" font-size="38" text-anchor="middle" fill="${THIN}" stroke="#f4f5f6" stroke-width="10" paint-order="stroke">W ${fmt(f.x1-f.x0)}</text>`;}
+  // 벽 설비 (콘센트·후드 구멍·급배수)
+  itemsA.filter(it=>it.type!=="window").forEach(it=>{const x=+it.x,y=+it.y,T=ITYPES[it.type],c=T.color; let g="";
+    if(it.type==="outlet") g=`<rect x="${x-65}" y="${Y(y)-38}" width="130" height="76" rx="8" fill="#fff" stroke="${c}" stroke-width="4"/><circle cx="${x-28}" cy="${Y(y)}" r="9" fill="${c}"/><circle cx="${x+28}" cy="${Y(y)}" r="9" fill="${c}"/>`;
+    else if(it.type==="hoodhole"){const r=(+it.d||150)/2; g=`<circle cx="${x}" cy="${Y(y)}" r="${r}" fill="#fff" stroke="${c}" stroke-width="4"/><line x1="${x-r}" y1="${Y(y)}" x2="${x+r}" y2="${Y(y)}" stroke="${c}" stroke-width="2"/><line x1="${x}" y1="${Y(y)-r}" x2="${x}" y2="${Y(y)+r}" stroke="${c}" stroke-width="2"/>`;}
+    else if(it.type==="water") g=`<circle cx="${x-75}" cy="${Y(y)}" r="26" fill="#fff" stroke="#d0463b" stroke-width="5"/><circle cx="${x+75}" cy="${Y(y)}" r="26" fill="#fff" stroke="#3b78d0" stroke-width="5"/>`;
+    else g=`<circle cx="${x}" cy="${Y(y)}" r="32" fill="#fff" stroke="${c}" stroke-width="5"/><circle cx="${x}" cy="${Y(y)}" r="12" fill="${c}"/>`;
+    const nm=it.type==="hoodhole"?"후드구멍 Ø"+fmt(+it.d||150):T.name.split(" ")[0];
+    const ty=it.type==="hoodhole"?Y(y)-(+it.d||150)/2-24:Y(y)-50;
+    s+=g+`<text x="${x}" y="${ty}" font-size="34" font-weight="600" text-anchor="middle" fill="${c}" stroke="#fff" stroke-width="8" paint-order="stroke">${nm}</text><text x="${x}" y="${ty+ (it.type==="hoodhole"?(+it.d||150)+90:150)}" font-size="30" text-anchor="middle" fill="${c}" stroke="#fff" stroke-width="8" paint-order="stroke">X ${fmt(x)} · H ${fmt(y)}</text>`;});
   // 치수: 아래 (하부 모듈, 전체)
   const segs=[]; R.lower.forEach(m=>segs.push([m.x0,m.x1])); if(R.fridge) segs.push([R.fridge.x0,R.fridge.x1]); segs.sort((a,b)=>a[0]-b[0]);
   segs.forEach(([a,b])=>s+=dimH(a,b,C+150,fmt(b-a),44));
-  s+=dimH(0,L,C+320,fmt(L),56);
+  s+=dimH(0,L,C+320,fmt(L)+(K.on?" (맞춤 길이)":""),56);
   // 위 (상부 모듈)
   if(S.upper&&R.upper.length){const us=R.upper.map(m=>[m.x0,m.x1]).sort((a,b)=>a[0]-b[0]); us.forEach(([a,b])=>s+=dimH(a,b,-150,fmt(b-a),44));}
   // 오른쪽 (높이)
-  const xr=L+230, xr2=L+430;
+  const xr=L+mg+230, xr2=L+mg+430;
   s+=dimV(Y(0),Y(toe),xr,fmt(toe),40); s+=dimV(Y(toe),Y(H-T),xr,fmt(H-T-toe),44); s+=dimV(Y(H-T),Y(H),xr,fmt(T),36);
   if(S.upper){s+=dimV(Y(H),Y(yb),xr,fmt(S.upperGap),44); s+=dimV(Y(yb),Y(yt),xr,fmt(S.upperH),44); if(C>yt+1) s+=dimV(Y(yt),Y(C),xr,fmt(C-yt),40);}
   s+=dimV(Y(0),Y(H),xr2,"바닥~상판 "+fmt(H),44);
@@ -769,23 +961,38 @@ function frontSVG(P){
   s+=`</svg>`; return s;
 }
 function planSVG(P){
-  const L=S.lenA, D=S.depth, CD=D+20, UD=S.upperD, R=P.runs;
+  const K=P.K, L=P.LA, D=S.depth, CD=D+20, UD=S.upperD, R=P.runs, ob=K.offB, oc=K.offC;
+  const hasL=S.layout!=="I", hasR=S.layout==="U", endWall=hasR||K.on, gw=K.on?K.gW:0, xr=L+gw;
   const maxZ=Math.max(CD,R.B?S.lenB:0,R.C?S.lenC:0,R.A.fridge?FRIDGE_D+20:0);
-  const mL=520, mR=560, mT=520, tb=titleBlock(0,0,1500,"평면도"), mB=380+tb.h;
-  const W=Math.max(L+mL+mR,1500+mL), Ht=maxZ+mT+mB;
+  const mL=560+(K.angB>90?K.gapB:0), mR=600+gw+(K.angC>90?K.gapC:0), mT=560, tb=titleBlock(0,0,1500,"평면도"), mB=380+tb.h;
+  const W=Math.max(L+mL+mR,1500+mL), Ht=maxZ+mT+mB, RED="#d33a3a";
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-mL} ${-mT} ${W} ${Ht}" font-family="${FONT}"><rect x="${-mL}" y="${-mT}" width="${W}" height="${Ht}" fill="#ffffff"/>`;
   s+=`<defs><pattern id="hatchP" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="40" stroke="${THIN}" stroke-width="3"/></pattern></defs>`;
   s+=`<text x="${-mL+40}" y="${-mT+90}" font-size="64" font-weight="700" fill="${INK}">평면도</text>`;
-  const hasL=S.layout!=="I", hasR=S.layout==="U";
-  const wx0=hasL?-100:-400, wx1=hasR?L+100:L+400;
+  const poly=(pts,fill,stroke,extra)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${fill}" stroke="${stroke}" ${extra||'stroke-width="3"'}/>`;
+  const wx0=hasL?-100:-400, wx1=endWall?xr+100:L+400;
   s+=`<rect x="${wx0}" y="-100" width="${wx1-wx0}" height="100" fill="url(#hatchP)" stroke="${INK}" stroke-width="3"/>`;
-  if(hasL) s+=`<rect x="-100" y="0" width="100" height="${maxZ+200}" fill="url(#hatchP)" stroke="${INK}" stroke-width="3"/>`;
-  if(hasR) s+=`<rect x="${L}" y="0" width="100" height="${maxZ+200}" fill="url(#hatchP)" stroke="${INK}" stroke-width="3"/>`;
+  const zl=maxZ+200;
+  if(hasL){const d=(K.angB-90)*Math.PI/180, ux=-Math.sin(d), uz=Math.cos(d), nx=-Math.cos(d), nz=-Math.sin(d);
+    s+=poly([[0,0],[ux*zl,uz*zl],[ux*zl+nx*100,uz*zl+nz*100],[nx*100,nz*100]],"url(#hatchP)",INK);}
+  if(endWall){const d=hasR?(K.angC-90)*Math.PI/180:0, ux=Math.sin(d), uz=Math.cos(d), nx=Math.cos(d), nz=-Math.sin(d), zz=hasR?zl:CD+400;
+    s+=poly([[xr,0],[xr+ux*zz,uz*zz],[xr+ux*zz+nx*100,uz*zz+nz*100],[xr+nx*100,nz*100]],"url(#hatchP)",INK);}
+  // 벽 설비
+  const tag=(x,y,t,anchor,col)=>`<text x="${x}" y="${y}" font-size="30" text-anchor="${anchor}" fill="${col}" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(t)}</text>`;
+  (S.items||[]).forEach(it=>{const T=ITYPES[it.type]; if(!T||!R[it.wall]) return; const c=T.color, short=T.name.split(" ")[0];
+    if(it.wall==="A"){
+      if(it.type==="window") s+=`<rect x="${it.x}" y="-100" width="${it.w}" height="100" fill="#dcecf7" stroke="${c}" stroke-width="3"/><line x1="${it.x}" y1="-50" x2="${+it.x + +it.w}" y2="-50" stroke="${c}" stroke-width="2"/>`+tag(+it.x + it.w/2,-130,short+" "+fmt(it.w),"middle",c);
+      else s+=`<circle cx="${it.x}" cy="-50" r="24" fill="${c}" stroke="#fff" stroke-width="4"/>`+tag(it.x,-130,short,"middle",c);
+    } else {
+      const wx=it.wall==="B"?-50:xr+50, an=it.wall==="B"?"end":"start", tx=it.wall==="B"?-130:xr+130;
+      if(it.type==="window") s+=`<rect x="${wx-50}" y="${it.x}" width="100" height="${it.w}" fill="#dcecf7" stroke="${c}" stroke-width="3"/>`+tag(tx,+it.x+it.w/2+10,short+" "+fmt(it.w),an,c);
+      else s+=`<circle cx="${wx}" cy="${it.x}" r="24" fill="${c}" stroke="#fff" stroke-width="4"/>`+tag(tx,+it.x+10,short,an,c);
+    }});
   // A
   const A=R.A;
   s+=`<rect x="${A.counter[0]}" y="0" width="${A.counter[1]-A.counter[0]}" height="${CD}" fill="#eef0f2" stroke="${INK}" stroke-width="3"/>`;
   A.lower.forEach(m=>{ if(m.x0>A.counter[0]+1) s+=`<line x1="${m.x0}" y1="${CD-70}" x2="${m.x0}" y2="${CD}" stroke="${THIN}" stroke-width="1.5"/>`; });
-  if(S.upper) s+=`<rect x="${A.counter[0]}" y="0" width="${A.counter[1]-A.counter[0]}" height="${UD}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`;
+  if(S.upper) A.upper.filter(m=>m.type!=="overfridge").forEach(m=>s+=`<rect x="${m.x0}" y="0" width="${m.x1-m.x0}" height="${UD}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`);
   if(A.sink){const cx=(A.sink.x0+A.sink.x1)/2, bw=Math.min(A.sink.x1-A.sink.x0-120,860), bd=Math.min(D-170,460), z1=CD-80, z0=z1-bd;
     s+=`<rect x="${cx-bw/2}" y="${z0}" width="${bw}" height="${bd}" rx="40" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${cx}" cy="${(z0+z1)/2}" r="35" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="${cx}" cy="${z0-55}" r="24" fill="${INK}"/><text x="${cx}" y="${z1+0}" dy="-20" font-size="38" text-anchor="middle" fill="${THIN}">싱크</text>`;}
   if(A.cook){const cx=(A.cook.x0+A.cook.x1)/2, cz=CD/2+10;
@@ -793,28 +1000,62 @@ function planSVG(P){
     [[-140,-110,95],[140,-110,95],[0,120,110]].forEach(([dx,dz,r])=>s+=`<circle cx="${cx+dx}" cy="${cz+dz}" r="${r}" fill="none" stroke="#c9ccd0" stroke-width="3"/>`);}
   if(A.fridge){const f=A.fridge; s+=`<rect x="${f.x0+15}" y="20" width="${f.x1-f.x0-30}" height="${FRIDGE_D-20}" fill="#f4f5f6" stroke="${INK}" stroke-width="2.5"/><line x1="${f.x0+15}" y1="20" x2="${f.x1-15}" y2="${FRIDGE_D}" stroke="${THIN}" stroke-width="1.5"/><line x1="${f.x1-15}" y1="20" x2="${f.x0+15}" y2="${FRIDGE_D}" stroke="${THIN}" stroke-width="1.5"/><text x="${(f.x0+f.x1)/2}" y="${FRIDGE_D/2+14}" font-size="40" text-anchor="middle" fill="${INK}" stroke="#f4f5f6" stroke-width="10" paint-order="stroke">냉장고</text>`;}
   // B (왼쪽)
-  if(R.B){const lb=S.lenB, z0=lb-R.B.counter[1], z1=lb-R.B.counter[0];
-    s+=`<rect x="0" y="${CD}" width="${CD}" height="${lb-CD}" fill="#eef0f2" stroke="${INK}" stroke-width="3"/>`;
-    R.B.lower.forEach(m=>{const z=lb-m.x0; if(z<lb-1) s+=`<line x1="${CD-70}" y1="${z}" x2="${CD}" y2="${z}" stroke="${THIN}" stroke-width="1.5"/>`;});
-    if(S.upper) s+=`<rect x="0" y="${UD}" width="${UD}" height="${lb-UD}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`;
-    s+=dimV(0,lb,-300,"B "+fmt(lb),52);}
+  if(R.B){const lb=S.lenB;
+    s+=`<rect x="${ob}" y="${CD}" width="${CD}" height="${lb-CD}" fill="#eef0f2" stroke="${INK}" stroke-width="3"/>`;
+    R.B.lower.forEach(m=>{const z=lb-m.x0; if(z<lb-1) s+=`<line x1="${ob+CD-70}" y1="${z}" x2="${ob+CD}" y2="${z}" stroke="${THIN}" stroke-width="1.5"/>`;});
+    if(S.upper) R.B.upper.forEach(m=>s+=`<rect x="${ob}" y="${lb-m.x1}" width="${UD}" height="${m.x1-m.x0}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`);
+    s+=dimV(0,lb,-300-(K.angB>90?K.gapB:0),"B "+fmt(lb),52);}
   if(R.C){const lc=S.lenC;
-    s+=`<rect x="${L-CD}" y="${CD}" width="${CD}" height="${lc-CD}" fill="#eef0f2" stroke="${INK}" stroke-width="3"/>`;
-    R.C.lower.forEach(m=>{if(m.x0>D+1) s+=`<line x1="${L-CD}" y1="${m.x0}" x2="${L-CD+70}" y2="${m.x0}" stroke="${THIN}" stroke-width="1.5"/>`;});
-    if(S.upper) s+=`<rect x="${L-UD}" y="${UD}" width="${UD}" height="${lc-UD}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`;
-    s+=dimV(0,lc,L+300,"C "+fmt(lc),52);}
-  s+=dimH(0,L,-300,"A "+fmt(L),56);
-  if(!R.C) s+=dimV(0,CD,L+(hasR?300:240),fmt(CD),44);
+    s+=`<rect x="${L-oc-CD}" y="${CD}" width="${CD}" height="${lc-CD}" fill="#eef0f2" stroke="${INK}" stroke-width="3"/>`;
+    R.C.lower.forEach(m=>{if(m.x0>D+1) s+=`<line x1="${L-oc-CD}" y1="${m.x0}" x2="${L-oc-CD+70}" y2="${m.x0}" stroke="${THIN}" stroke-width="1.5"/>`;});
+    if(S.upper) R.C.upper.forEach(m=>s+=`<rect x="${L-oc-UD}" y="${m.x0}" width="${UD}" height="${m.x1-m.x0}" fill="none" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/>`);
+    s+=dimV(0,lc,xr+340+(K.angC>90?K.gapC:0),"C "+fmt(lc),52);}
+  // 틈 (빨간색)
+  const gapLbl=(x,y,t,an)=>`<text x="${x}" y="${y}" font-size="36" font-weight="600" text-anchor="${an||"middle"}" fill="${RED}" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(t)}</text>`;
+  const gp=pts=>poly(pts,"rgba(229,72,77,.35)",RED,'stroke-width="2"');
+  if(K.on&&gw>0.5){s+=gp([[L,0],[xr,0],[xr,CD],[L,CD]]); s+=gapLbl(xr+60,CD+70,"틈 "+fmt(gw)+" (허리)","start");}
+  if(hasL&&K.gapB>0.5){const lb=S.lenB,g=K.gapB;
+    if(K.angB>90){s+=gp([[0,0],[0,lb],[-g,lb]]); s+=gapLbl(30,lb+60,"끝 틈 "+fmt(g),"start");}
+    else{s+=gp([[0,0],[g,0],[g,lb]]); s+=gapLbl(g+CD+40,CD+90,"모서리 틈 "+fmt(g),"start");}}
+  if(hasR&&K.gapC>0.5){const lc=S.lenC,g=K.gapC;
+    if(K.angC>90){s+=gp([[xr,0],[xr,lc],[xr+g,lc]]); s+=gapLbl(xr-30,lc+60,"끝 틈 "+fmt(g),"end");}
+    else{s+=gp([[xr,0],[xr-g,0],[xr-g,lc]]); s+=gapLbl(xr-g-CD-40,CD+90,"모서리 틈 "+fmt(g),"end");}}
+  s+=dimH(0,L,-330,"A "+fmt(L)+(K.on?" (맞춤)":""),56);
+  if(!R.C) s+=dimV(0,CD,xr+(endWall?320:240),fmt(CD),44);
+  if(hasL&&Math.abs(K.angB-90)>0.05) s+=gapLbl(160,-150,"모서리 "+K.angB.toFixed(1)+"°","start");
+  if(hasR&&Math.abs(K.angC-90)>0.05) s+=gapLbl(L-160,-150,"모서리 "+K.angC.toFixed(1)+"°","end");
   // 범례
   const ly=maxZ+170;
   s+=`<line x1="0" y1="${ly}" x2="140" y2="${ly}" stroke="${THIN}" stroke-width="2" stroke-dasharray="22 14"/><text x="170" y="${ly+13}" font-size="36" fill="${THIN}">상부장 (점선)</text>`;
   s+=`<rect x="520" y="${ly-25}" width="140" height="50" fill="#eef0f2" stroke="${INK}" stroke-width="2"/><text x="690" y="${ly+13}" font-size="36" fill="${THIN}">하부장·상판</text>`;
+  if(K.on) s+=`<rect x="980" y="${ly-25}" width="140" height="50" fill="rgba(229,72,77,.35)" stroke="${RED}" stroke-width="2"/><text x="1150" y="${ly+13}" font-size="36" fill="${THIN}">벽과 장 사이 틈</text>`;
   const tb2=titleBlock(W-mL-1500-40,maxZ+270,1500,"평면도"); s+=tb2.svg;
   s+=`</svg>`; return s;
 }
 
 /* ---------- 요약 ---------- */
+function advice(g){
+  if(g<=10) return "실리콘(코킹)으로 마감하면 됩니다.";
+  if(g<=40) return "상판 뒤를 벽 모양대로 깎고(스크라이브) 걸레받이·뒷턱으로 가리세요.";
+  return "휠라 <b>"+fmt(fillerW(g))+"</b>mm를 벽 모양대로 깎아 붙이세요.";
+}
+function renderSkew(P){
+  const K=P.K, el=$("skewRes"); if(!K.on){el.innerHTML=""; return;}
+  const out=[], mg=maxGap(K);
+  out.push("장 길이는 가장 짧은 <b>"+fmt(K.LA)+"</b>mm에 맞춥니다.");
+  if(mg>0.5) out.push("A 오른쪽 끝 틈: 바닥 <b>"+fmt(K.gF)+"</b> · 허리 <b>"+fmt(K.gW)+"</b> · 상부 <b>"+fmt(K.gU)+"</b>mm. "+(mg<=3?"틈이 거의 없어 실리콘으로 마감하면 됩니다.":"휠라 <b>"+fmt(fillerW(mg))+"</b>mm를 준비해 벽 모양대로 깎아 붙이세요 (가장 넓은 틈 + 여유 20)."));
+  else out.push("세 높이 길이가 같아서 끝 틈이 없습니다.");
+  const corner=(nm,ang,gap,lenNm)=>{
+    if(Math.abs(ang-90)<0.05) return nm+" 모서리는 직각입니다.";
+    if(ang>90) return nm+" 모서리 <b>"+ang.toFixed(1)+"°</b>: 벌어진 모서리라 "+lenNm+" 끝으로 갈수록 벽과 장 사이가 벌어져 끝에서 <b>"+fmt(gap)+"</b>mm 틈이 생겨요. "+advice(gap);
+    return nm+" 모서리 <b>"+ang.toFixed(1)+"°</b>: 좁아진 모서리라 "+lenNm+" 장 전체를 벽에서 <b>"+fmt(gap)+"</b>mm 띄워 설치해야 해요. 모서리 쪽 틈은 "+(gap<=40?"상판 스크라이브와 뒷턱으로 가리세요.":"뒷휠라 <b>"+fmt(fillerW(gap))+"</b>mm로 막으세요.");
+  };
+  if(S.layout!=="I") out.push(corner("왼쪽(A–B)",K.angB,K.gapB,"B"));
+  if(S.layout==="U") out.push(corner("오른쪽(A–C)",K.angC,K.gapC,"C"));
+  el.innerHTML=out.map(t=>`<p>${t}</p>`).join("");
+}
 function renderSide(P){
+  renderSkew(P);
   $("warns").innerHTML=P.warns.map(w=>`<p>${esc(w)}</p>`).join("");
   let lower=0,upper=0,doors=0,drawers=0,counter=0;
   Object.values(P.runs).forEach(R=>{
@@ -843,6 +1084,10 @@ function syncUI(){
   document.querySelectorAll("[data-seg] button").forEach(b=>b.setAttribute("aria-pressed",String(S[b.parentElement.dataset.seg]===b.dataset.val)));
   $("fB").hidden=S.layout==="I"; $("fC").hidden=S.layout!=="U"; $("rowBC").hidden=S.layout==="I";
   $("upperRow").style.opacity=S.upper?1:.45;
+  $("skewBox").hidden=!S.skew; $("angleBox").hidden=S.layout==="I";
+  const dg=S.angleMode==="diag";
+  $("fDiagB").hidden=!dg; $("fAngB").hidden=dg; $("fDiagC").hidden=!dg||S.layout!=="U"; $("fAngC").hidden=dg||S.layout!=="U"; $("diagHint").hidden=!dg;
+  $("lenA").disabled=!!S.skew; $("lenA").title=S.skew?"빗각 보정을 켜면 아래 높이별 실측 중 가장 짧은 값을 씁니다":"";
   document.querySelectorAll("#presets .preset").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===S.preset)));
   document.querySelectorAll("[data-sw]").forEach(box=>{
     const k=box.dataset.sw; box.querySelectorAll(".sw[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[k])));
@@ -880,7 +1125,7 @@ function setupUI(){
   document.querySelectorAll("[data-key]").forEach(el=>{
     const k=el.dataset.key;
     const h=()=>{
-      if(el.type==="checkbox") S[k]=el.checked;
+      if(el.type==="checkbox"){ S[k]=el.checked; if(k==="skew"&&el.checked&&S.aFloor===S.aWaist&&S.aWaist===S.aUpper){S.aFloor=S.aWaist=S.aUpper=S.lenA;} }
       else if(el.type==="number"){const v=parseFloat(el.value); if(!isFinite(v)) return; const mn=parseFloat(el.min),mx=parseFloat(el.max); if(v<mn||v>mx) {el.setAttribute("aria-invalid","true"); return;} el.removeAttribute("aria-invalid"); S[k]=v;}
       else S[k]=el.value;
       if(["doorStyle","handle","finish","handleColor","upperGlass"].includes(k)) S.preset="";
@@ -892,10 +1137,31 @@ function setupUI(){
   document.querySelectorAll("[data-seg] button").forEach(b=>b.onclick=()=>{S[b.parentElement.dataset.seg]=b.dataset.val; changed(); setCam(camMode);});
   document.querySelectorAll("#camSeg button").forEach(b=>b.onclick=()=>{if(curTab!=="3d") showTab("3d"); setCam(b.dataset.cam);});
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-  $("resetBtn").onclick=()=>{S=Object.assign({},DEF); changed(); setCam("angle");};
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const t=b.dataset.add; if(!Array.isArray(S.items)) S.items=[];
+    S.items.push(Object.assign({id:Date.now(),type:t,wall:"A"},ITYPES[t].def())); renderItems(); changed();
+    const last=$("itemList").lastElementChild; if(last) last.scrollIntoView({block:"nearest"});});
+  $("resetBtn").onclick=()=>{S=freshDef(); renderItems(); changed(); setCam("angle");};
   $("saveBtn").onclick=saveImage;
   $("modalClose").onclick=()=>{$("modal").hidden=true;};
   $("modal").addEventListener("click",e=>{if(e.target===$("modal")) $("modal").hidden=true;});
+}
+function renderItems(){
+  const box=$("itemList"); box.innerHTML="";
+  const count={};
+  (S.items||[]).forEach((it,idx)=>{
+    const T=ITYPES[it.type]; if(!T) return; count[it.type]=(count[it.type]||0)+1;
+    const d=document.createElement("div"); d.className="item";
+    const walls=[["A","A 정면"],["B","B 왼쪽"],["C","C 오른쪽"]];
+    d.innerHTML=`<div class="ih"><b><i style="background:${T.color}"></i>${T.name} ${count[it.type]}</b>
+      <select id="it-${it.id}-wall" aria-label="벽">${walls.map(w=>`<option value="${w[0]}"${it.wall===w[0]?" selected":""}>${w[1]}</option>`).join("")}</select>
+      <button type="button" aria-label="삭제">삭제</button></div>
+      <div class="row${T.fields.length>2?" three":""}">${T.fields.map(f=>`<label class="f">${f[1]}<input type="number" id="it-${it.id}-${f[0]}" step="10" min="0" max="9000" value="${it[f[0]]??""}"></label>`).join("")}</div>`;
+    if(T.fields.length===4) d.querySelector(".row").style.gridTemplateColumns="1fr 1fr";
+    d.querySelector("select").onchange=e=>{it.wall=e.target.value; changed();};
+    d.querySelector(".ih button").onclick=()=>{S.items.splice(idx,1); renderItems(); changed();};
+    T.fields.forEach(f=>{const inp=d.querySelector("#it-"+it.id+"-"+f[0]); inp.addEventListener("input",()=>{const v=parseFloat(inp.value); if(isFinite(v)&&v>=0){it[f[0]]=v; changed();}});});
+    box.appendChild(d);
+  });
 }
 function showTab(t){
   curTab=t;
@@ -939,7 +1205,7 @@ function saveImage(){
 }
 
 /* ---------- 시작 ---------- */
-setupUI(); syncUI();
+setupUI(); renderItems(); syncUI();
 {const P=plan(); curPlan=P; renderSide(P);}
 function start(){
   if(window.THREE&&THREE.OrbitControls){ try{initThree();}catch(e){$("loading").textContent="이 기기에서는 3D 화면을 열 수 없어요. 정면도·평면도 탭은 그대로 쓸 수 있습니다."; console.error(e);} }
